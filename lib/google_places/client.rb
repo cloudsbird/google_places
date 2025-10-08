@@ -5,11 +5,15 @@ module GooglePlaces
     attr_reader :api_key
     # @return [Hash] the provided options hash
     attr_reader :options
+    # @return [String] the current session token
+    attr_reader :session_token
 
-    # Creates a new Client instance which proxies the requests to the certain classes
+    # Creates a new Client instance which proxies the requests to the certain classes.
+    # Session tokens are optional and can be used to group related Place API calls for billing optimization.
     #
     # @param [String] api_key The api key to use for the requests
     # @param [Hash] options An options hash for requests. Is used as the query parameters on server requests
+    # @see https://developers.google.com/maps/documentation/places/web-service/session-tokens
     # @option options [String,Integer] lat
     #   the latitude for the search
     # @option options [String,Integer] lng
@@ -44,6 +48,32 @@ module GooglePlaces
     def initialize(api_key = @api_key, options = {})
       api_key ? @api_key = api_key : @api_key = GooglePlaces.api_key
       @options = options
+      @session_token = nil
+    end
+
+    # Start a new session with a unique token for grouping related Place requests
+    # @return [String] the newly generated session token
+    # Start a new session with a unique token for grouping related Place requests.
+    # Session tokens help optimize billing when making multiple related requests,
+    # such as Place Autocomplete followed by Place Details requests.
+    #
+    # @example
+    #   client = GooglePlaces::Client.new('your-api-key')
+    #   client.start_session
+    #   predictions = client.predictions_by_input('some query')
+    #   spot = client.spot(predictions.first.place_id)
+    #   client.end_session
+    #
+    # @return [String] the newly generated session token
+    def start_session
+      @session_token = SessionToken.generate
+    end
+
+    # Clear the current session token.
+    # Call this method when you're done with related Place API requests
+    # or when starting a new unrelated sequence of requests.
+    def end_session
+      @session_token = nil
     end
 
     # Search for Spots at the provided location
@@ -103,6 +133,10 @@ module GooglePlaces
 
     # Search for a Spot with a reference key
     #
+    # If a session token is active (via start_session), it will be included in the request.
+    # Using the same session token for related Place Autocomplete and Place Details requests
+    # can optimize your billing.
+    #
     # @return [Spot]
     # @param [String] place_id the place_id of the spot
     # @param [Hash] options
@@ -115,7 +149,9 @@ module GooglePlaces
     # @option options [Integer] :retry_options[:max] (0) the maximum retries
     # @option options [Integer] :retry_options[:delay] (5) the delay between each retry in seconds
     def spot(place_id, options = {})
-      Spot.find(place_id, @api_key, @options.merge(options))
+      opts = @options.merge(options)
+      opts[:session_token] = @session_token if @session_token
+      Spot.find(place_id, @api_key, opts)
     end
 
     # Search for Spots with a query
@@ -272,6 +308,9 @@ module GooglePlaces
 
     # Query for Place Predictions
     #
+    # If a session token is active (via start_session), it will be included in the request.
+    # This is recommended when you plan to make Place Details requests for the predicted places.
+    #
     # @return [Array<Prediction>]
     # @param [String] query the query to search for
     # @param [Hash] options
@@ -290,7 +329,9 @@ module GooglePlaces
     # @see http://spreadsheets.google.com/pub?key=p9pdwsai2hDMsLkXsoM05KQ&gid=1 List of supported languages
     # @see https://developers.google.com/maps/documentation/places/supported_types List of supported types
     def predictions_by_input(input, options = {})
-      Prediction.list_by_input(input, @api_key, @options.merge(options))
+      opts = @options.merge(options)
+      opts[:session_token] = @session_token if @session_token
+      Prediction.list_by_input(input, @api_key, opts)
     end
 
     private

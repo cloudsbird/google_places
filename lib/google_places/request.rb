@@ -1,5 +1,8 @@
 module GooglePlaces
-  # This class performs the queries on the API
+  # This class performs the queries on the API.
+  # It handles session tokens for optimizing billing when making related Place API requests.
+  #
+  # @see https://developers.google.com/maps/documentation/places/web-service/session-tokens
   class Request
     # @return [HTTParty::Response] the retrieved response from the API
     attr_accessor :response
@@ -311,12 +314,17 @@ module GooglePlaces
     # @see https://developers.google.com/maps/documentation/places/supported_types List of supported types
     def initialize(url, options, follow_redirects = true)
       retry_options = options.delete(:retry_options) || {}
+      session_token = options.delete(:session_token)
 
       retry_options[:status] ||= []
       retry_options[:max]    ||= 0
       retry_options[:delay]  ||= 5
       retry_options[:status] = [retry_options[:status]] unless retry_options[:status].is_a?(Array)
-      @response = self.class.get(url, :query => options, :follow_redirects => follow_redirects)
+      
+      query_params = options
+      query_params[:sessiontoken] = session_token if session_token
+      
+      @response = self.class.get(url, :query => query_params, :follow_redirects => follow_redirects)
 
       return unless retry_options[:max] > 0 && retry_options[:status].include?(@response.parsed_response['status'])
 
