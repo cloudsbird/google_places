@@ -42,14 +42,18 @@ module GooglePlaces
       language = options.delete(:language)
       radius = options.delete(:radius)
       retry_options = options.delete(:retry_options) || {}
-      types  = options.delete(:types)
+      types = options.delete(:types)
       components = options.delete(:components)
+      session_token = options.delete(:session_token)
 
       options = {
         :input => input,
         :key => api_key,
         :retry_options => retry_options
       }
+      
+      # Add session token if provided
+      options[:sessiontoken] = session_token if session_token
 
       if lat && lng
         options[:location] = Location.new(lat, lng).format
