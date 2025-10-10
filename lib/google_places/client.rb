@@ -45,10 +45,10 @@ module GooglePlaces
     # @see http://spreadsheets.google.com/pub?key=p9pdwsai2hDMsLkXsoM05KQ&gid=1 List of supported languages
     # @see https://developers.google.com/maps/documentation/places/supported_types List of supported types
 
-    def initialize(api_key = @api_key, options = {})
+    def initialize(api_key = @api_key, options = {}, session_token = nil)
       api_key ? @api_key = api_key : @api_key = GooglePlaces.api_key
       @options = options
-      @session_token = nil
+      @session_token = session_token
     end
 
     # Start a new session with a unique token for grouping related Place requests
