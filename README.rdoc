@@ -49,11 +49,7 @@ However <tt>address_components</tt>, <tt>city</tt>, <tt>country</tt>, <tt>format
 
 First register a new Client:
 
-  # Basic initialization
   @client = GooglePlaces::Client.new(API_KEY)
-  
-  # Initialize with options and session token
-  @client = GooglePlaces::Client.new(API_KEY, {}, 'your-session-token')
 
 Then retrieve a list of spots:
 

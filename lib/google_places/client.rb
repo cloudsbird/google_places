@@ -13,7 +13,6 @@ module GooglePlaces
     #
     # @param [String] api_key The api key to use for the requests
     # @param [Hash] options An options hash for requests. Is used as the query parameters on server requests
-    # @param [String] session_token Optional session token for grouping related Place API calls
     # @see https://developers.google.com/maps/documentation/places/web-service/session-tokens
     # @option options [String,Integer] lat
     #   the latitude for the search
@@ -44,12 +43,12 @@ module GooglePlaces
     # @option options [Integer] :retry_options[:delay] the delay between each retry in seconds
     #
     # @see http://spreadsheets.google.com/pub?key=p9pdwsai2hDMsLkXsoM05KQ&gid=1 List of supported languages
-        # @see https://developers.google.com/maps/documentation/places/supported_types List of supported types
+    # @see https://developers.google.com/maps/documentation/places/supported_types List of supported types
 
-    def initialize(api_key = @api_key, options = {}, session_token = nil)
+    def initialize(api_key = @api_key, options = {})
       api_key ? @api_key = api_key : @api_key = GooglePlaces.api_key
       @options = options
-      @session_token = session_token
+      @session_token = nil
     end
 
     # Start a new session with a unique token for grouping related Place requests
