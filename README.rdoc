@@ -137,6 +137,43 @@ Then request one of the photos url with a max width:
 
   url = @spot.photos[0].fetch_url(800)
 
+=== Using Session Tokens
+
+Session tokens help optimize billing when making multiple related Place API requests, particularly for autocomplete and place details requests. They are optional but recommended when you're making related requests.
+
+==== When to use Session Tokens
+
+* When using Place Autocomplete followed by Place Details requests
+* When you want to group related Place API calls together
+* To optimize billing for related requests
+
+==== Example usage with Session Tokens
+
+Register a new Client:
+
+  @client = GooglePlaces::Client.new(API_KEY)
+
+Start a session for related requests:
+
+  @client.start_session
+
+Make related Place API calls:
+
+  # First get predictions
+  predictions = @client.predictions_by_input(
+    'San Francisco',
+    types: 'geocode'
+  )
+  
+  # Then get details for a prediction using the same session
+  if prediction = predictions.first
+    spot = @client.spot(prediction.place_id)
+  end
+
+End the session when done with related requests:
+
+  @client.end_session
+
 === Places Autocomplete
 
 https://developers.google.com/places/documentation/autocomplete
